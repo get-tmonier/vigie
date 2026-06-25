@@ -1,0 +1,166 @@
+---
+interface Props {
+  /** pixel size of the square mark */
+  size?: number;
+  /** play the dramatic draw-in (rings sweep out, then the radar starts scanning) */
+  draw?: boolean;
+  class?: string;
+}
+const { size = 36, draw = false, class: className = '' } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+const g = `url(#rad-${uid})`;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  fill="none"
+  class={`logo ${className}`}
+  role="img"
+  aria-label="vigie"
+  data-draw={draw ? '' : undefined}
+  style="overflow: visible"
+>
+  <defs>
+    <linearGradient id={`rad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="var(--vigie-300)"></stop>
+      <stop offset="100%" stop-color="var(--vigie-600)"></stop>
+    </linearGradient>
+    <radialGradient id={`sweep-${uid}`} cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse"
+      gradientTransform="translate(32 32) rotate(90) scale(28)">
+      <stop offset="0" stop-color="var(--vigie-300)" stop-opacity="0.35"></stop>
+      <stop offset="1" stop-color="var(--vigie-300)" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+
+  <!-- the scanning sweep wedge (idle by default; runs in draw mode and on hover) -->
+  <g class="sweep">
+    <path d="M32,32 L32,4 A28,28 0 0,1 56,18 Z" fill={`url(#sweep-${uid})`}></path>
+  </g>
+
+  <!-- range rings -->
+  <circle class="ring ring-3" cx="32" cy="32" r="24" stroke={g} stroke-width="2.5"
+    style="--len: 150.8"></circle>
+  <circle class="ring ring-2" cx="32" cy="32" r="16" stroke={g} stroke-width="1.5" opacity="0.75"
+    style="--len: 100.53"></circle>
+  <circle class="ring ring-1" cx="32" cy="32" r="8" stroke={g} stroke-width="1" opacity="0.55"
+    style="--len: 50.27"></circle>
+
+  <!-- center blip -->
+  <circle class="center" cx="32" cy="32" r="3.5" fill={g}></circle>
+
+  <!-- bearing rays -->
+  <line class="ray ray-1" x1="32" y1="8" x2="32" y2="2" stroke={g} stroke-width="2.5"
+    stroke-linecap="round" style="--len: 6"></line>
+  <line class="ray ray-2" x1="52.8" y1="20" x2="57.4" y2="16.4" stroke={g} stroke-width="2.5"
+    stroke-linecap="round" style="--len: 6"></line>
+  <line class="ray ray-3" x1="52.8" y1="44" x2="57.4" y2="47.6" stroke={g} stroke-width="2.5"
+    stroke-linecap="round" style="--len: 6"></line>
+</svg>
+
+<style>
+  .logo .ring {
+    fill: none;
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: 0;
+  }
+  .logo .ray {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: 0;
+  }
+  .sweep {
+    transform-origin: 32px 32px;
+    opacity: 0;
+  }
+
+  /* Draw-in: rings sweep outward, center pops, rays extend, scanner spins up. */
+  [data-draw] .ring {
+    stroke-dashoffset: var(--len);
+    animation: ring-draw 0.8s var(--ease-out-expo, ease) forwards;
+  }
+  [data-draw] .ring-1 {
+    animation-delay: 0.3s;
+  }
+  [data-draw] .ring-2 {
+    animation-delay: 0.5s;
+  }
+  [data-draw] .ring-3 {
+    animation-delay: 0.7s;
+  }
+  [data-draw] .center {
+    transform-origin: 32px 32px;
+    transform: scale(0);
+    opacity: 0;
+    animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s forwards;
+  }
+  [data-draw] .ray {
+    stroke-dashoffset: var(--len);
+    animation: ray-draw 0.35s var(--ease-out-expo, ease) forwards;
+  }
+  [data-draw] .ray-1 {
+    animation-delay: 1.7s;
+  }
+  [data-draw] .ray-2 {
+    animation-delay: 1.8s;
+  }
+  [data-draw] .ray-3 {
+    animation-delay: 1.9s;
+  }
+  [data-draw] .sweep {
+    animation:
+      sweep-in 0.6s ease 2.1s forwards,
+      spin 4s linear 2.1s infinite;
+  }
+
+  /* Idle marks (nav, footer): scan on hover. */
+  .logo:not([data-draw]):hover .sweep {
+    animation:
+      sweep-in 0.4s ease forwards,
+      spin 4s linear infinite;
+  }
+
+  @keyframes ring-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ray-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes pop {
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes sweep-in {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-draw] .ring,
+    [data-draw] .ray {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    [data-draw] .center {
+      animation: none;
+      transform: scale(1);
+      opacity: 1;
+    }
+    .sweep {
+      animation: none !important;
+      opacity: 0;
+    }
+  }
+</style>

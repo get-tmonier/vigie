@@ -1,0 +1,15 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocsLayout from '#layouts/DocsLayout.astro';
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const doc = docs.find((d) => d.id === 'getting-started') ?? docs[0];
+if (!doc) {
+  throw new Error('No docs found in src/content/docs');
+}
+const { Content } = await render(doc);
+---
+
+<DocsLayout title={doc.data.title} description={doc.data.description} currentId={doc.id}>
+  <Content />
+</DocsLayout>

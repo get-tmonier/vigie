@@ -1,0 +1,33 @@
+---
+import type { SiteContent } from '#i18n/types';
+import { emphasize } from '#lib/text';
+
+interface Props {
+  content: SiteContent;
+}
+const { signals } = Astro.props.content;
+---
+
+<section id="signals" class="mx-auto max-w-6xl px-5 py-14 sm:py-20 lg:py-24">
+  <div class="reveal mx-auto max-w-2xl text-center">
+    <p class="mb-3 font-mono text-xs tracking-widest text-vigie-400 uppercase">{signals.label}</p>
+    <h2 class="font-display text-4xl tracking-tight sm:text-5xl text-balance">{signals.title}</h2>
+  </div>
+
+  <div class="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+    {
+      signals.items.map((item, i) => (
+        <article
+          class="reveal group relative overflow-hidden rounded-2xl border border-navy-700 bg-navy-800/30 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-vigie-600/50 hover:bg-navy-800/60"
+          style={`--reveal-delay: ${(i % 4) * 70}ms`}
+        >
+          <div class="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-navy-600 bg-navy-900 font-mono text-sm text-vigie-300">
+            {String(i + 1).padStart(2, '0')}
+          </div>
+          <h3 class="font-medium tracking-tight text-cream-50">{item.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-cream-200/65" set:html={emphasize(item.desc)} />
+        </article>
+      ))
+    }
+  </div>
+</section>

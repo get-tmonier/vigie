@@ -1,0 +1,50 @@
+---
+import type { SiteContent } from '#i18n/types';
+import { SITE } from '#lib/site';
+
+interface Props {
+  content: SiteContent;
+  locale: 'en' | 'fr';
+}
+const { content } = Astro.props;
+const { cta } = content;
+---
+
+<section class="relative mx-auto max-w-6xl px-5 py-14 sm:py-20 lg:py-24">
+  <div
+    class="reveal relative overflow-hidden rounded-3xl border border-navy-700 bg-navy-800/40 px-6 py-12 text-center sm:px-12"
+  >
+    <div class="cta-glow" aria-hidden="true"></div>
+    <h2 class="relative mx-auto max-w-2xl font-display text-4xl tracking-tight sm:text-5xl text-balance">
+      {cta.title}
+    </h2>
+    <p class="relative mx-auto mt-5 max-w-xl leading-relaxed text-cream-200/80 text-pretty">
+      {cta.body}
+    </p>
+    <div class="relative mt-9 flex flex-wrap justify-center gap-3">
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-vigie-400 to-vigie-600 px-6 py-3 text-sm font-semibold text-navy-900 shadow-lg shadow-vigie-600/25 transition-transform hover:-translate-y-0.5"
+      >
+        {cta.primary} →
+      </a>
+      <a
+        href="/docs/"
+        class="inline-flex items-center gap-2 rounded-xl border border-navy-700 bg-navy-900/60 px-6 py-3 text-sm font-semibold transition-colors hover:border-vigie-600/60"
+      >
+        {cta.secondary}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(40rem 20rem at 50% 0%, rgba(38, 192, 154, 0.16), transparent 70%);
+    pointer-events: none;
+  }
+</style>

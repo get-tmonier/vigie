@@ -1,0 +1,133 @@
+---
+/**
+ * The hero's living backdrop: a radar scope. Faint range rings and a crosshair,
+ * a slow sweep beam raking around, and a few contacts that flare on the horizon.
+ * It sits *behind* the hero content (dimmed in the centre so the headline stays
+ * readable), so it costs no vertical space. The literal expression of the
+ * tagline — eyes on the horizon.
+ */
+interface Props {
+  aria?: string;
+}
+const { aria = 'A radar scope sweeping the horizon' } = Astro.props;
+
+const CX = 600;
+const CY = 300;
+const rings = [90, 170, 250, 330, 410];
+// contacts: [x, y, animation-delay seconds]
+const blips = [
+  { x: 770, y: 188, d: 0 },
+  { x: 408, y: 360, d: 1.3 },
+  { x: 880, y: 372, d: 2.1 },
+  { x: 332, y: 224, d: 0.7 },
+  { x: 690, y: 432, d: 1.7 },
+  { x: 512, y: 150, d: 2.6 },
+];
+---
+
+<div class="rf" aria-hidden="true">
+  <svg
+    class="rf-svg"
+    viewBox="0 0 1200 600"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    role="img"
+    aria-label={aria}
+  >
+    <defs>
+      <radialGradient id="rf-vig" cx="0.5" cy="0.5" r="0.62">
+        <stop offset="0" stop-color="#000"></stop>
+        <stop offset="0.42" stop-color="#3a3a3a"></stop>
+        <stop offset="1" stop-color="#fff"></stop>
+      </radialGradient>
+      <mask id="rf-mask">
+        <rect width="1200" height="600" fill="url(#rf-vig)"></rect>
+      </mask>
+      <linearGradient id="rf-beam" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop offset="0" stop-color="var(--vigie-300)" stop-opacity="0.32"></stop>
+        <stop offset="1" stop-color="var(--vigie-300)" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+
+    <g mask="url(#rf-mask)">
+      <!-- range rings -->
+      {
+        rings.map((r) => (
+          <circle cx={CX} cy={CY} r={r} stroke="var(--vigie-400)" stroke-width="1" opacity="0.16" />
+        ))
+      }
+      <!-- crosshair -->
+      <line x1={CX} y1={CY - 420} x2={CX} y2={CY + 420} stroke="var(--vigie-400)" stroke-width="1" opacity="0.1"></line>
+      <line x1={CX - 470} y1={CY} x2={CX + 470} y2={CY} stroke="var(--vigie-400)" stroke-width="1" opacity="0.1"></line>
+      <line x1={CX - 300} y1={CY - 300} x2={CX + 300} y2={CY + 300} stroke="var(--vigie-400)" stroke-width="1" opacity="0.06"></line>
+      <line x1={CX - 300} y1={CY + 300} x2={CX + 300} y2={CY - 300} stroke="var(--vigie-400)" stroke-width="1" opacity="0.06"></line>
+
+      <!-- the sweep beam -->
+      <g class="rf-beam">
+        <path d={`M${CX},${CY} L${CX},${CY - 410} A410,410 0 0,1 ${CX + 280},${CY - 300} Z`} fill="url(#rf-beam)"></path>
+        <line x1={CX} y1={CY} x2={CX} y2={CY - 410} stroke="var(--vigie-300)" stroke-width="1.5" opacity="0.5"></line>
+      </g>
+
+      <!-- contacts -->
+      {
+        blips.map((b) => (
+          <circle
+            class="rf-blip"
+            cx={b.x}
+            cy={b.y}
+            r="4"
+            fill="var(--vigie-300)"
+            style={`transform-box: fill-box; transform-origin: center; animation-delay: ${b.d}s`}
+          />
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<style>
+  .rf {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    animation: rf-reveal 1s ease-out 0.2s forwards;
+  }
+  .rf-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .rf-beam {
+    transform-origin: 600px 300px;
+    animation: rf-spin 7s linear infinite;
+  }
+  .rf-blip {
+    filter: drop-shadow(0 0 5px var(--vigie-300));
+    animation: blip 3.2s ease-in-out infinite;
+  }
+  @keyframes rf-reveal {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes rf-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rf {
+      animation: none;
+      opacity: 1;
+    }
+    .rf-beam {
+      animation: none;
+    }
+    .rf-blip {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+</style>

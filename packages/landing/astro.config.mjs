@@ -7,7 +7,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://vigie.tmonier.com',
   output: 'static',
-  prefetch: false,
+  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'fr'],
@@ -20,6 +20,9 @@ export default defineConfig({
   ],
   build: {
     inlineStylesheets: 'always',
+  },
+  markdown: {
+    shikiConfig: { theme: 'poimandres' },
   },
   vite: {
     plugins: [tailwindcss()],

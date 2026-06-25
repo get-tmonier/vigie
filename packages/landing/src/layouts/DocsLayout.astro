@@ -1,0 +1,320 @@
+---
+import { getCollection } from 'astro:content';
+import Logo from '#components/Logo.astro';
+import Base from '#layouts/Base.astro';
+import { SITE } from '#lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  currentId: string;
+}
+const { title, description, currentId } = Astro.props;
+
+const GROUP_ORDER = ['Start', 'Supervision', 'Reference'];
+const all = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const href = (id: string): string => (id === 'getting-started' ? '/docs/' : `/docs/${id}/`);
+
+const groups = GROUP_ORDER.map((name) => ({
+  name,
+  items: all.filter((d) => d.data.group === name),
+})).filter((g) => g.items.length > 0);
+
+const flat = groups.flatMap((g) => g.items);
+const idx = flat.findIndex((d) => d.id === currentId);
+const prev = idx > 0 ? flat[idx - 1] : null;
+const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
+---
+
+<Base title={`${title} · vigie docs`} description={description} locale="en" localized={false}>
+  <header class="sticky top-0 z-40 border-b border-navy-700 bg-navy-900/80 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
+      <a href="/" class="flex items-center gap-2.5" aria-label="vigie — home">
+        <Logo size={26} />
+        <span class="scan-text-shimmer font-display text-xl leading-none tracking-tight">vigie</span>
+        <span class="rounded-md border border-navy-700 px-2 py-0.5 font-mono text-xs text-cream-200/50">docs</span>
+      </a>
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener"
+        class="rounded-md border border-navy-700 bg-navy-800/60 px-3 py-1.5 text-sm transition-colors hover:border-vigie-600/60"
+        >GitHub ↗</a
+      >
+    </div>
+  </header>
+
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-10 lg:grid-cols-[230px_minmax(0,1fr)] lg:py-14">
+    <aside class="lg:sticky lg:top-24 lg:h-max">
+      <details class="docs-nav">
+        <summary class="docs-nav-toggle">
+          <span>Documentation</span>
+          <svg
+            class="chev"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </summary>
+        <nav class="docs-nav-body flex flex-col gap-6">
+          {
+            groups.map((group) => (
+              <div>
+                <p class="mb-2 font-mono text-xs tracking-widest text-vigie-400 uppercase">
+                  {group.name}
+                </p>
+                <ul class="flex flex-col gap-0.5 border-l border-navy-700">
+                  {group.items.map((doc) => (
+                    <li>
+                      <a
+                        href={href(doc.id)}
+                        aria-current={doc.id === currentId ? 'page' : undefined}
+                        class:list={[
+                          '-ml-px block border-l-2 py-1.5 pl-4 text-sm transition-colors',
+                          doc.id === currentId
+                            ? 'border-vigie-400 font-medium text-cream-50'
+                            : 'border-transparent text-cream-200/65 hover:border-navy-600 hover:text-cream-50',
+                        ]}
+                      >
+                        {doc.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </nav>
+      </details>
+    </aside>
+
+    <article class="doc-prose min-w-0">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <slot />
+
+      <nav class="doc-pager">
+        {
+          prev ? (
+            <a href={href(prev.id)} class="pager-link">
+              <span class="pager-dir">← Previous</span>
+              <span class="pager-title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && (
+            <a href={href(next.id)} class="pager-link pager-next">
+              <span class="pager-dir">Next →</span>
+              <span class="pager-title">{next.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </article>
+  </div>
+</Base>
+
+<style is:global>
+  .doc-prose {
+    line-height: 1.7;
+    color: var(--cream-200);
+  }
+  .doc-prose > h1 {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--cream-50);
+    margin: 0 0 0.5rem;
+  }
+  .doc-prose .lead {
+    font-size: 1.1rem;
+    color: var(--cream-200);
+    opacity: 0.6;
+    margin: 0 0 2.5rem;
+  }
+  .doc-prose h2 {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 400;
+    color: var(--cream-50);
+    margin: 2.6rem 0 1rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--navy-700);
+  }
+  .doc-prose h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--cream-50);
+    margin: 2rem 0 0.75rem;
+  }
+  .doc-prose p,
+  .doc-prose ul,
+  .doc-prose ol {
+    margin: 1rem 0;
+  }
+  .doc-prose ul,
+  .doc-prose ol {
+    padding-left: 1.25rem;
+  }
+  .doc-prose li {
+    margin: 0.35rem 0;
+  }
+  .doc-prose a {
+    color: var(--vigie-300);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--vigie-400) 40%, transparent);
+    text-underline-offset: 2px;
+    transition: text-decoration-color 0.2s;
+  }
+  .doc-prose a:hover {
+    text-decoration-color: var(--vigie-400);
+  }
+  .doc-prose strong {
+    color: var(--cream-50);
+    font-weight: 600;
+  }
+  .doc-prose :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: var(--vigie-200);
+    background: color-mix(in srgb, var(--vigie-400) 12%, transparent);
+    padding: 0.15em 0.4em;
+    border-radius: 5px;
+  }
+  .doc-prose pre {
+    margin: 1.4rem 0;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--navy-700);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--navy-800) 80%, #000) !important;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+  .doc-prose pre code {
+    font-family: var(--font-mono);
+  }
+  .doc-prose blockquote {
+    margin: 1.4rem 0;
+    padding: 0.2rem 0 0.2rem 1.1rem;
+    border-left: 3px solid var(--vigie-600);
+    color: var(--cream-200);
+    opacity: 0.85;
+  }
+  .doc-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.4rem 0;
+    font-size: 0.9rem;
+  }
+  .doc-prose th,
+  .doc-prose td {
+    border: 1px solid var(--navy-700);
+    padding: 0.6rem 0.85rem;
+    text-align: left;
+  }
+  .doc-prose th {
+    background: var(--navy-800);
+    color: var(--cream-50);
+    font-weight: 600;
+  }
+  .doc-prose td code {
+    white-space: nowrap;
+  }
+  .doc-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--navy-700);
+  }
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--navy-700);
+    border-radius: 12px;
+    text-decoration: none !important;
+    transition: border-color 0.2s;
+  }
+  .pager-link:hover {
+    border-color: var(--vigie-600);
+  }
+  .pager-next {
+    text-align: right;
+  }
+  .pager-dir {
+    font-size: 0.75rem;
+    color: var(--cream-200);
+    opacity: 0.55;
+    font-family: var(--font-mono);
+  }
+  .pager-title {
+    color: var(--cream-50);
+    font-weight: 500;
+  }
+  .docs-nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.7rem 0.95rem;
+    border: 1px solid var(--navy-700);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--navy-800) 55%, transparent);
+    color: var(--cream-50);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .docs-nav-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .docs-nav-toggle .chev {
+    color: var(--cream-200);
+    opacity: 0.55;
+    transition: rotate 0.2s ease;
+  }
+  .docs-nav[open] .docs-nav-toggle .chev {
+    rotate: 180deg;
+  }
+  .docs-nav-body {
+    margin-top: 0.9rem;
+  }
+  @media (min-width: 1024px) {
+    .docs-nav-toggle {
+      display: none;
+    }
+    .docs-nav-body {
+      display: flex !important;
+      margin-top: 0;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLDetailsElement>('.docs-nav');
+  if (nav) {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = (): void => {
+      if (mq.matches) nav.open = true;
+    };
+    sync();
+    mq.addEventListener('change', sync);
+  }
+</script>

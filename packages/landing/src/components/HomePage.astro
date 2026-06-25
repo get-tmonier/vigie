@@ -1,0 +1,29 @@
+---
+import Cta from '#components/Cta.astro';
+import Footer from '#components/Footer.astro';
+import Hero from '#components/Hero.astro';
+import LocalFirst from '#components/LocalFirst.astro';
+import Nav from '#components/Nav.astro';
+import Signals from '#components/Signals.astro';
+import Watch from '#components/Watch.astro';
+import type { SiteContent } from '#i18n/types';
+import Base from '#layouts/Base.astro';
+
+interface Props {
+  content: SiteContent;
+  locale: 'en' | 'fr';
+}
+const { content, locale } = Astro.props;
+---
+
+<Base title={content.meta.title} description={content.meta.description} locale={locale}>
+  <Nav content={content} locale={locale} />
+  <main id="main">
+    <Hero content={content} locale={locale} />
+    <Watch content={content} />
+    <Signals content={content} />
+    <LocalFirst content={content} />
+    <Cta content={content} locale={locale} />
+  </main>
+  <Footer content={content} locale={locale} />
+</Base>

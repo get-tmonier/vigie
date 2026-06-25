@@ -1,55 +1,71 @@
+export interface Feature {
+  readonly title: string;
+  readonly desc: string;
+}
+
+export interface WatchRow {
+  readonly signal: string;
+  readonly detail: string;
+}
+
+export interface GuaranteeCard {
+  readonly name: string;
+  readonly desc: string;
+}
+
 export interface SiteContent {
-  meta: { title: string; description: string };
-  nav: { demo: string; openSource: string; faq: string; github: string };
-  hero: {
-    pronunciation: string;
-    definition: string;
-    tagline: string;
-    description: string;
-    ctaGithub: string;
-    ctaWaitlist: string;
+  readonly meta: {
+    readonly title: string;
+    readonly description: string;
   };
-  toolsStrip: {
-    label: string;
-    comingSoon: string;
+  readonly nav: {
+    readonly watch: string;
+    readonly signals: string;
+    readonly local: string;
+    readonly docs: string;
   };
-  openSource: {
-    heading: string;
-    licenseBadge: string;
-    headline: string;
-    description: string;
-    ctaGithub: string;
-    byoaHeadline: string;
-    byoaDescription: string;
-    agplJoke: string;
+  readonly hero: {
+    readonly brand: string;
+    readonly pronunciation: string;
+    readonly definition: string;
+    readonly titleLead: string;
+    readonly titleGradient: string;
+    readonly subtitle: string;
+    readonly ctaPrimary: string;
+    readonly ctaSecondary: string;
+    readonly installNote: string;
+    readonly scrollAria: string;
   };
-  waitlist: {
-    heading1: string;
-    heading2: string;
-    description: string;
-    githubLinkText: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    ctaSubmit: string;
-    ctaLoading: string;
-    successMessage: string;
-    errorMessage: string;
-    errorRateLimit: string;
-    backButton: string;
-    footerText: string;
+  readonly watch: {
+    readonly label: string;
+    readonly title: string;
+    readonly body: string;
+    readonly rows: readonly WatchRow[];
+    readonly caption: string;
   };
-  faq: {
-    pageLabel: string;
-    pageHeading: string;
-    pageDescription: string;
-    categories: Array<{
-      title: string;
-      items: Array<{ question: string; answer: string }>;
-    }>;
+  readonly signals: {
+    readonly label: string;
+    readonly title: string;
+    readonly items: readonly Feature[];
   };
-  footer: {
-    builtBy: string;
-    tagline: string;
-    legal: string;
+  readonly local: {
+    readonly label: string;
+    readonly title: string;
+    readonly body: string;
+    readonly points: readonly GuaranteeCard[];
+    readonly caption: string;
+  };
+  readonly cta: {
+    readonly title: string;
+    readonly body: string;
+    readonly primary: string;
+    readonly secondary: string;
+  };
+  readonly footer: {
+    readonly tagline: string;
+    readonly builtBy: string;
+    readonly docs: string;
+    readonly github: string;
+    readonly legal: string;
   };
 }

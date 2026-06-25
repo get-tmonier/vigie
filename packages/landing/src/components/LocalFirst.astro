@@ -1,0 +1,51 @@
+---
+import CodeWindow from '#components/CodeWindow.astro';
+import type { SiteContent } from '#i18n/types';
+import { emphasize } from '#lib/text';
+
+interface Props {
+  content: SiteContent;
+}
+const { local } = Astro.props.content;
+
+const code = `# install (private beta)
+curl -fsSL https://vigie.tmonier.com/install.sh | sh
+
+# start the local daemon
+vigie daemon start
+
+# open the dashboard → localhost:19191
+vigie open
+
+# run an agent under supervision
+vigie claude`;
+---
+
+<section id="local" class="relative mx-auto max-w-6xl px-5 py-14 sm:py-20 lg:py-24">
+  <div class="reveal mx-auto max-w-2xl text-center">
+    <p class="mb-3 font-mono text-xs tracking-widest text-vigie-400 uppercase">{local.label}</p>
+    <h2 class="font-display text-4xl tracking-tight sm:text-5xl text-balance">{local.title}</h2>
+    <p
+      class="mt-5 leading-relaxed text-cream-200/80 text-pretty"
+      set:html={emphasize(local.body)}
+    />
+  </div>
+
+  <div class="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12">
+    <div class="reveal">
+      <CodeWindow code={code} title="~/project" lang="bash" />
+      <p class="mt-4 text-center text-sm text-cream-200/45 text-pretty">{local.caption}</p>
+    </div>
+
+    <div class="reveal grid grid-cols-1 gap-3 sm:grid-cols-2" style="--reveal-delay: 100ms">
+      {
+        local.points.map((p) => (
+          <div class="rounded-2xl border border-navy-700 bg-navy-800/30 p-5">
+            <p class="font-mono text-sm font-medium text-vigie-300">{p.name}</p>
+            <p class="mt-2 text-sm leading-relaxed text-cream-200/65">{p.desc}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

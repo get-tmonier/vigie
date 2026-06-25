@@ -1,31 +1,60 @@
 ---
-import type { SiteContent } from '../i18n/types';
+import Logo from '#components/Logo.astro';
+import TmonierMark from '#components/TmonierMark.astro';
+import type { SiteContent } from '#i18n/types';
+import { SITE } from '#lib/site';
 
 interface Props {
   content: SiteContent;
-  locale: string;
+  locale: 'en' | 'fr';
 }
-const { content, locale } = Astro.props;
+const { content } = Astro.props;
 const { footer } = content;
+const year = 2026;
 ---
 
-<footer class="bg-navy-900 border-t border-navy-700/50 py-5 px-6">
-  <div class="max-w-[1200px] mx-auto flex flex-col items-center gap-2 text-center">
-    <!-- Built by -->
-    <p class="font-body text-[0.8rem] text-cream-200/50 m-0">
-      {footer.builtBy} <a href="https://tmonier.com" class="text-brass-400/70 no-underline hover:text-brass-400 transition-colors">Tmonier</a> — {footer.tagline}
-    </p>
-
-    <!-- Links -->
-    <div class="flex items-center gap-6 flex-wrap justify-center">
-      <a href="https://tmonier.com" class="font-mono text-[0.7rem] text-cream-200/35 no-underline hover:text-cream-200/60 transition-colors">tmonier.com</a>
-      <a href="https://github.com/get-tmonier/vigie" class="font-mono text-[0.7rem] text-cream-200/35 no-underline hover:text-cream-200/60 transition-colors">GitHub</a>
-      <a href={locale === 'fr' ? '/fr/faq' : '/faq'} class="font-mono text-[0.7rem] text-cream-200/35 no-underline hover:text-cream-200/60 transition-colors">FAQ</a>
+<footer class="border-t border-navy-700">
+  <div
+    class="mx-auto flex max-w-6xl flex-col items-center gap-5 px-5 py-7 text-sm sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-6 sm:gap-y-3 sm:py-6"
+  >
+    <div class="flex items-center gap-2.5">
+      <Logo size={22} />
+      <span class="scan-text-shimmer font-display text-xl leading-none tracking-tight">vigie</span>
+      <span class="hidden font-display italic text-cream-200/45 sm:inline">· {footer.tagline}</span>
     </div>
 
-    <!-- Legal -->
-    <p class="font-mono text-[0.6rem] text-cream-200/25 m-0">
-      {footer.legal} · <a href="https://tmonier.com/#contact" class="text-cream-200/25 no-underline hover:text-cream-200/40 transition-colors">damien.meur@tmonier.com</a>
-    </p>
+    <nav
+      class="flex flex-col items-center gap-3 text-center text-cream-200/70 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-2 sm:text-left"
+    >
+      <div class="flex items-center gap-x-5">
+        <a href="/docs/" class="transition-colors hover:text-cream-50">
+          {footer.docs}
+        </a>
+        <a href={SITE.github} target="_blank" rel="noopener" class="transition-colors hover:text-cream-50">
+          {footer.github}
+        </a>
+      </div>
+
+      <span class="hidden text-navy-600 sm:inline" aria-hidden="true">·</span>
+
+      <a
+        href={SITE.portfolio}
+        target="_blank"
+        rel="noopener"
+        class="group inline-flex items-center gap-1.5 text-cream-200/50 transition-colors hover:text-[#d4aa3c]"
+      >
+        <TmonierMark size={15} class="opacity-80 transition-opacity group-hover:opacity-100" />
+        {footer.builtBy} ↗
+      </a>
+
+      <span class="hidden text-navy-600 sm:inline" aria-hidden="true">·</span>
+
+      <span class="text-cream-200/45">
+        © {year}
+        <a href={SITE.portfolio} target="_blank" rel="noopener" class="group">
+          <span class="tmonier-wordmark">Tmonier</span>
+        </a> · {footer.legal}
+      </span>
+    </nav>
   </div>
 </footer>
