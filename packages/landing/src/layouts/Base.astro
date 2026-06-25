@@ -1,17 +1,20 @@
 ---
 import '#styles/global.css';
+import { SITE } from '#lib/site';
 
 interface Props {
-  title?: string;
-  description?: string;
-  locale?: string;
+  title: string;
+  description: string;
+  locale?: 'en' | 'fr';
+  /** Whether this page has a translated counterpart (home does; docs are en-only). */
+  localized?: boolean;
   skipLabel?: string;
 }
-
 const {
-  title = 'vigie — Open-Source AI Agent Supervision · by Tmonier',
-  description = 'Local-first agent supervisor for software engineers. Real-time visibility, drift detection, token cost guardrails, checkpoints & rollback.',
+  title,
+  description,
   locale = 'en',
+  localized = true,
   skipLabel = 'Skip to main content',
 } = Astro.props;
 
@@ -22,6 +25,21 @@ const altPath =
     ? Astro.url.pathname.replace(/^\/fr\//, '/').replace(/^\/fr$/, '/')
     : `/fr${Astro.url.pathname === '/' ? '/' : Astro.url.pathname}`;
 const altURL = new URL(altPath, Astro.site);
+const ogURL = new URL('/og-image.png', Astro.site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'vigie',
+  description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'macOS, Linux',
+  url: SITE.domain,
+  downloadUrl: SITE.github,
+  license: 'https://opensource.org/licenses/MIT',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: SITE.author, url: SITE.portfolio },
+};
 ---
 
 <!doctype html>
@@ -29,33 +47,74 @@ const altURL = new URL(altPath, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" hreflang={locale} href={canonicalURL} />
-    <link rel="alternate" hreflang={altLocale} href={altURL} />
+    {localized && <link rel="alternate" hreflang={altLocale} href={altURL} />}
     <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
+
+    <meta name="theme-color" content="#0a1628" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Mark JS-capable so scroll-reveal only hides content when it can reveal it. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="vigie" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://vigie.tmonier.com/og-image.png" />
+    <meta property="og:image" content={ogURL} />
+    <meta property="og:image:secure_url" content={ogURL} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="vigie — AI Agent Supervision" />
-    <meta property="og:site_name" content="vigie" />
+    <meta property="og:image:alt" content="vigie — Eyes on the horizon." />
     <meta property="og:locale" content={locale === 'fr' ? 'fr_BE' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="https://vigie.tmonier.com/og-image.png" />
+    <meta name="twitter:image" content={ogURL} />
+    <meta name="twitter:image:alt" content={title} />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
     <slot name="head" />
   </head>
   <body>
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-vigie-400 focus:text-navy-900 focus:font-mono focus:text-sm focus:font-semibold focus:py-2 focus:px-4 focus:rounded-[4px] focus:no-underline">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-vigie-400 focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:font-semibold focus:text-navy-900 focus:no-underline"
+    >
       {skipLabel}
     </a>
     <slot />
+
+    <script>
+      const els = document.querySelectorAll('.reveal');
+      if (
+        els.length &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        'IntersectionObserver' in window
+      ) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.12 }
+        );
+        for (const el of els) io.observe(el);
+      } else {
+        for (const el of els) el.classList.add('is-visible');
+      }
+    </script>
   </body>
 </html>

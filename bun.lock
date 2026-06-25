@@ -60,6 +60,7 @@
         "@fontsource-variable/dm-sans": "5.2.8",
         "@fontsource/instrument-serif": "5.2.8",
         "@fontsource/jetbrains-mono": "5.2.8",
+        "@fontsource/vollkorn-sc": "5.2.8",
         "@resvg/resvg-js": "2.6.2",
         "@tailwindcss/vite": "4.2.2",
         "@vigie/tokens": "workspace:*",
@@ -258,6 +259,8 @@
     "@fontsource/instrument-serif": ["@fontsource/instrument-serif@5.2.8", "", {}, "sha512-s+bkz+syj2rO00Rmq9g0P+PwuLig33DR1xDR8pTWmovH1pUjwnncrFk++q9mmOex8fUQ7oW80gPpPDaw7V1MMw=="],
 
     "@fontsource/jetbrains-mono": ["@fontsource/jetbrains-mono@5.2.8", "", {}, "sha512-6w8/SG4kqvIMu7xd7wt6x3idn1Qux3p9N62s6G3rfldOUYHpWcc2FKrqf+Vo44jRvqWj2oAtTHrZXEP23oSKwQ=="],
+
+    "@fontsource/vollkorn-sc": ["@fontsource/vollkorn-sc@5.2.8", "", {}, "sha512-WSSG0PWybgj6amn9lj0aeg3yKXWskBlgsLMiMRiobmFGE262mJRrg4p7bnH8RYPphl8Pu7A4Kwbtk5l2E4U67A=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

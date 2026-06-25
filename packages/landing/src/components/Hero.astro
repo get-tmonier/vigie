@@ -1,0 +1,173 @@
+---
+import Logo from '#components/Logo.astro';
+import RadarField from '#components/RadarField.astro';
+import type { SiteContent } from '#i18n/types';
+import { SITE } from '#lib/site';
+import { emphasize } from '#lib/text';
+
+interface Props {
+  content: SiteContent;
+  locale: 'en' | 'fr';
+}
+const { content } = Astro.props;
+const { hero } = content;
+---
+
+<section class="relative flex min-h-[92svh] items-center overflow-hidden">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-aurora" aria-hidden="true"></div>
+  <RadarField aria={hero.scrollAria} />
+
+  <div class="reveal relative z-10 mx-auto w-full max-w-3xl px-5 py-16 text-center">
+    <div class="mb-6 inline-flex items-center gap-2.5">
+      <Logo size={42} draw />
+      <span
+        class="inline-flex items-center gap-2 rounded-full border border-navy-600 bg-navy-800/70 px-3 py-1 text-xs font-semibold backdrop-blur-sm shadow-[0_0_24px_-6px_var(--vigie-400)]"
+      >
+        <span class="scan-text-shimmer font-display text-base leading-none">vigie</span>
+        <span class="font-mono text-[0.7rem] text-cream-200/50">{hero.pronunciation}</span>
+      </span>
+    </div>
+
+    <h1 class="font-display text-6xl leading-[1.02] tracking-tight text-balance sm:text-7xl lg:text-8xl">
+      {hero.titleLead}{' '}
+      <span class="scan-text italic">{hero.titleGradient}</span>
+    </h1>
+
+    <p class="mt-4 font-display text-lg italic text-cream-200/55">— {hero.definition}</p>
+
+    <p
+      class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-balance text-cream-200/85"
+      set:html={emphasize(hero.subtitle)}
+    />
+
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener"
+        class="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-vigie-400 to-vigie-600 px-5 py-3 text-sm font-semibold text-navy-900 shadow-lg shadow-vigie-600/25 transition-transform hover:-translate-y-0.5"
+      >
+        {hero.ctaPrimary}
+        <span class="transition-transform group-hover:translate-x-0.5">→</span>
+      </a>
+      <a
+        href="/docs/"
+        class="inline-flex items-center gap-2 rounded-xl border border-navy-700 bg-navy-800/50 px-5 py-3 text-sm font-semibold backdrop-blur-sm transition-colors hover:border-vigie-600/60 hover:bg-navy-800"
+      >
+        {hero.ctaSecondary}
+      </a>
+    </div>
+
+    <div class="mt-6 flex flex-col items-center gap-2">
+      <button
+        type="button"
+        class="copy-install group flex max-w-full items-center gap-3 overflow-x-auto rounded-lg border border-navy-700 bg-navy-900/70 px-4 py-2.5 font-mono text-xs whitespace-nowrap backdrop-blur-sm transition-colors hover:border-navy-600 sm:text-sm"
+        data-copy={SITE.install}
+        aria-label="Copy install command"
+      >
+        <span class="text-vigie-400">$</span>
+        <span class="text-cream-200/80">curl -fsSL <span class="text-cream-50">vigie.tmonier.com/install.sh</span> | sh</span>
+        <span class="copy-icon pl-2 text-cream-200/40 transition-colors group-hover:text-cream-50">⧉</span>
+      </button>
+      <p class="text-xs text-cream-200/40">{hero.installNote}</p>
+    </div>
+  </div>
+
+  <a href="#watch" class="hero-scroll" aria-label={hero.scrollAria}>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 9l6 6 6-6"></path>
+    </svg>
+  </a>
+</section>
+
+<style>
+  .hero-grid {
+    position: absolute;
+    inset: -2px;
+    background-image:
+      linear-gradient(to right, var(--navy-700) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--navy-700) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(60rem 40rem at 50% 0%, #000 30%, transparent 75%);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .hero-aurora {
+    position: absolute;
+    top: -16rem;
+    left: 50%;
+    width: 70rem;
+    height: 40rem;
+    translate: -50% 0;
+    background: radial-gradient(closest-side, rgba(38, 192, 154, 0.14), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 1.4rem;
+    left: 50%;
+    translate: -50% 0;
+    color: var(--cream-200);
+    opacity: 0;
+    animation:
+      hero-scroll-in 0.6s ease 0.9s forwards,
+      hero-bob 2.2s ease-in-out 1.5s infinite;
+    transition: color 0.2s;
+  }
+  .hero-scroll:hover {
+    color: var(--vigie-300);
+  }
+  @keyframes hero-scroll-in {
+    to {
+      opacity: 0.6;
+    }
+  }
+  @keyframes hero-bob {
+    0%,
+    100% {
+      translate: -50% 0;
+    }
+    50% {
+      translate: -50% 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scroll {
+      animation: hero-scroll-in 0.4s ease 0.6s forwards;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-install').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        const icon = btn.querySelector('.copy-icon');
+        if (icon) {
+          const prev = icon.textContent;
+          icon.textContent = '✓';
+          setTimeout(() => {
+            icon.textContent = prev;
+          }, 1400);
+        }
+      } catch {
+        /* clipboard unavailable */
+      }
+    });
+  });
+</script>

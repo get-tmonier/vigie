@@ -10,6 +10,7 @@ export default {
         '@fontsource-variable/dm-sans',
         '@fontsource/instrument-serif',
         '@fontsource/jetbrains-mono',
+        '@fontsource/vollkorn-sc',
         'tailwindcss',
       ],
     },

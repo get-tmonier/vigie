@@ -1,0 +1,208 @@
+---
+/**
+ * A hand-built mock of vigie supervising a live session: a streaming activity
+ * feed, a loop-detected alert, and the context / cost / token meters. Pairs
+ * with the "Watch" section the way a real dashboard pairs with a running agent.
+ */
+type Kind = 'read' | 'edit' | 'run' | 'run-fail';
+interface Line {
+  t: string;
+  kind: Kind;
+  label: string;
+  detail: string;
+}
+
+const feed: Line[] = [
+  { t: '12:04:02', kind: 'read', label: 'READ', detail: 'src/auth/login.ts' },
+  { t: '12:04:05', kind: 'edit', label: 'EDIT', detail: 'src/auth/session.ts  +14 −3' },
+  { t: '12:04:09', kind: 'run-fail', label: 'RUN', detail: 'bun test auth   ✗ 2 failed' },
+  { t: '12:04:12', kind: 'edit', label: 'EDIT', detail: 'src/auth/session.ts  +3 −3' },
+  { t: '12:04:15', kind: 'run-fail', label: 'RUN', detail: 'bun test auth   ✗ 2 failed' },
+];
+
+const kindClass: Record<Kind, string> = {
+  read: 'text-vigie-300',
+  edit: 'text-cream-100',
+  run: 'text-vigie-400',
+  'run-fail': 'text-danger',
+};
+---
+
+<div class="dash">
+  <div class="bar">
+    <span class="dot" style="background: var(--danger)"></span>
+    <span class="dot" style="background: var(--warning)"></span>
+    <span class="dot" style="background: var(--vigie-400)"></span>
+    <span class="bar-title">vigie · supervising</span>
+  </div>
+
+  <div class="p-4 sm:p-5">
+    <!-- session header -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="live-dot"></span>
+        <span class="font-mono text-sm text-cream-50 truncate">claude</span>
+        <span class="font-mono text-xs text-cream-200/45 truncate">feat/auth-flow</span>
+      </div>
+      <span
+        class="shrink-0 rounded-full border border-vigie-600/40 bg-vigie-400/10 px-2.5 py-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-wide text-vigie-300"
+        >running</span
+      >
+    </div>
+
+    <!-- activity feed -->
+    <div class="mt-4 flex flex-col gap-1.5 font-mono text-xs">
+      {
+        feed.map((l, i) => (
+          <div class="feed-line flex items-baseline gap-3" style={`--d: ${i * 380}ms`}>
+            <span class="text-cream-200/30 tabular-nums">{l.t}</span>
+            <span class={`w-9 shrink-0 font-semibold ${kindClass[l.kind]}`}>{l.label}</span>
+            <span class="truncate text-cream-200/70">{l.detail}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- loop-detected alert -->
+    <div
+      class="alert mt-4 flex items-start gap-2.5 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5"
+    >
+      <span class="mt-0.5 text-warning" aria-hidden="true">⚠</span>
+      <div class="min-w-0">
+        <p class="font-mono text-xs font-semibold text-warning">
+          Loop detected — edit → test → fail ×3
+        </p>
+        <p class="mt-0.5 text-xs text-cream-200/60">
+          on <span class="font-mono text-cream-100">src/auth/session.ts</span> · vigie suggested a
+          prompt to break the cycle.
+        </p>
+      </div>
+    </div>
+
+    <!-- meters -->
+    <div class="mt-4 grid grid-cols-3 gap-3 border-t border-navy-700 pt-4">
+      <div>
+        <p class="font-mono text-[0.6rem] uppercase tracking-wide text-cream-200/40">Context</p>
+        <p class="mt-0.5 font-mono text-sm text-cream-50">68%</p>
+        <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-navy-700">
+          <div class="meter-fill h-full rounded-full bg-warning" style="--w: 68%"></div>
+        </div>
+      </div>
+      <div>
+        <p class="font-mono text-[0.6rem] uppercase tracking-wide text-cream-200/40">Cost</p>
+        <p class="mt-0.5 font-mono text-sm text-vigie-300">$0.42</p>
+        <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-navy-700">
+          <div class="meter-fill h-full rounded-full bg-vigie-400" style="--w: 42%"></div>
+        </div>
+      </div>
+      <div>
+        <p class="font-mono text-[0.6rem] uppercase tracking-wide text-cream-200/40">Tokens</p>
+        <p class="mt-0.5 font-mono text-sm text-cream-50">94k</p>
+        <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-navy-700">
+          <div class="meter-fill h-full rounded-full bg-vigie-600" style="--w: 55%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dash {
+    border: 1px solid var(--navy-700);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--navy-800) 86%, #000);
+    overflow: hidden;
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+      0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--navy-700);
+    background: color-mix(in srgb, var(--navy-700) 40%, transparent);
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    opacity: 0.85;
+  }
+  .bar-title {
+    margin-left: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cream-200);
+    opacity: 0.6;
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--vigie-400);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--vigie-400) 70%, transparent);
+    animation: live-pulse 1.8s ease-out infinite;
+  }
+  @keyframes live-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--vigie-400) 60%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 7px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .js .feed-line {
+    opacity: 0;
+    animation: feed-in 0.5s var(--ease-out-expo, ease) forwards;
+    animation-delay: var(--d);
+  }
+  @keyframes feed-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .js .alert {
+    opacity: 0;
+    animation: feed-in 0.5s var(--ease-out-expo, ease) 2.1s forwards;
+  }
+
+  .meter-fill {
+    width: var(--w);
+  }
+  .js .meter-fill {
+    width: 0;
+    animation: meter-grow 1s var(--ease-out-expo, ease) 2.4s forwards;
+  }
+  @keyframes meter-grow {
+    to {
+      width: var(--w);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot {
+      animation: none;
+    }
+    .js .feed-line,
+    .js .alert {
+      opacity: 1;
+      animation: none;
+    }
+    .js .meter-fill {
+      width: var(--w);
+      animation: none;
+    }
+  }
+</style>

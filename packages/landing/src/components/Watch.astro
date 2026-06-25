@@ -1,0 +1,48 @@
+---
+import DashboardCard from '#components/DashboardCard.astro';
+import type { SiteContent } from '#i18n/types';
+import { cn } from '#lib/cn';
+import { emphasize } from '#lib/text';
+
+interface Props {
+  content: SiteContent;
+}
+const { watch } = Astro.props.content;
+---
+
+<section id="watch" class="relative mx-auto max-w-6xl px-5 py-14 sm:py-20 lg:py-24">
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+    <div class="reveal">
+      <p class="mb-3 font-mono text-xs tracking-widest text-vigie-400 uppercase">{watch.label}</p>
+      <h2 class="font-display text-4xl tracking-tight sm:text-5xl">{watch.title}</h2>
+      <p
+        class="mt-5 leading-relaxed text-cream-200/80 text-pretty"
+        set:html={emphasize(watch.body)}
+      />
+
+      <ul class="mt-7 overflow-hidden rounded-2xl border border-navy-700">
+        {
+          watch.rows.map((row, i) => (
+            <li
+              class={cn(
+                'grid grid-cols-1 gap-x-4 gap-y-1 px-5 py-3.5 sm:grid-cols-[minmax(0,_46%)_minmax(0,1fr)] sm:items-center',
+                i % 2 === 0 ? 'bg-navy-800/40' : 'bg-transparent'
+              )}
+            >
+              <code class="font-mono text-sm break-words text-vigie-300">{row.signal}</code>
+              <span class="text-sm text-cream-200/70">{row.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="reveal" style="--reveal-delay: 120ms">
+      <DashboardCard />
+      <p
+        class="mt-4 text-center text-sm text-cream-200/45 text-pretty"
+        set:html={emphasize(watch.caption)}
+      />
+    </div>
+  </div>
+</section>
