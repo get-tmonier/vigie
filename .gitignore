@@ -47,3 +47,6 @@ pnpm-debug.log*
 
 # AI brainstorming artifacts (local only)
 docs/superpowers/
+
+# argot personal config overrides — not shared with the team.
+argot.local.toml
