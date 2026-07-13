@@ -1,0 +1,23 @@
+name: argot
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write # the sticky score comment
+  security-events: write # SARIF code-scanning annotations
+
+jobs:
+  voice:
+    name: Voice check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # argot fits on the PR's base branch, so it needs history
+
+      - name: argot
+        uses: get-tmonier/argot@main
